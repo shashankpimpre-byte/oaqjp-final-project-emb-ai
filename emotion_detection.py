@@ -1,3 +1,5 @@
+cat << 'EOF' > emotion_detection.py
+import json
 import requests
 
 
@@ -11,4 +13,17 @@ def emotion_detector(text_to_analyze):
     }
     myobj = {"raw_document": {"text": text_to_analyze}}
     response = requests.post(url, json=myobj, headers=headers, timeout=10)
-    return response.text
+
+    formatted_response = json.loads(response.text)
+    emotions = formatted_response["emotionPredictions"][0]["emotion"]
+
+    result = {
+        "anger": emotions["anger"],
+        "disgust": emotions["disgust"],
+        "fear": emotions["fear"],
+        "joy": emotions["joy"],
+        "sadness": emotions["sadness"],
+    }
+    result["dominant_emotion"] = max(result, key=result.get)
+    return result
+EOF
